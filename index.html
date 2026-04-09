@@ -1,0 +1,719 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real or Ridiculous? Tech Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #fff;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            padding: 30px 0 20px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, #ff6b6b, #ffd93d, #6bcb77, #4d96ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+
+        .header .subtitle {
+            font-size: 1rem;
+            color: #aaa;
+            margin-bottom: 5px;
+        }
+
+        .header .tagline {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .progress-bar-container {
+            background: rgba(255,255,255,0.1);
+            border-radius: 50px;
+            height: 8px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #4d96ff, #6bcb77);
+            border-radius: 50px;
+            transition: width 0.5s ease;
+        }
+
+        .score-display {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            color: #aaa;
+        }
+
+        .score-badge {
+            background: rgba(77, 150, 255, 0.2);
+            border: 1px solid #4d96ff;
+            border-radius: 20px;
+            padding: 5px 15px;
+            color: #4d96ff;
+            font-weight: 700;
+        }
+
+        .question-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .question-number {
+            font-size: 0.8rem;
+            color: #4d96ff;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            font-weight: 600;
+            line-height: 1.5;
+            margin-bottom: 8px;
+        }
+
+        .question-description {
+            font-size: 0.95rem;
+            color: #ccc;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            padding: 15px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 12px;
+            border-left: 3px solid #4d96ff;
+        }
+
+        .emoji-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .answer-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .answer-btn {
+            padding: 18px 25px;
+            border: 2px solid;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: transparent;
+            color: #fff;
+        }
+
+        .real-btn {
+            border-color: #6bcb77;
+            color: #6bcb77;
+        }
+
+        .real-btn:hover:not(:disabled) {
+            background: rgba(107, 203, 119, 0.2);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(107, 203, 119, 0.3);
+        }
+
+        .prank-btn {
+            border-color: #ff6b6b;
+            color: #ff6b6b;
+        }
+
+        .prank-btn:hover:not(:disabled) {
+            background: rgba(255, 107, 107, 0.2);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.3);
+        }
+
+        .answer-btn:disabled {
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .answer-btn.correct {
+            background: rgba(107, 203, 119, 0.3);
+            border-color: #6bcb77;
+            color: #6bcb77;
+        }
+
+        .answer-btn.incorrect {
+            background: rgba(255, 107, 107, 0.3);
+            border-color: #ff6b6b;
+            color: #ff6b6b;
+        }
+
+        .answer-btn.reveal-correct {
+            background: rgba(107, 203, 119, 0.2);
+            border-color: #6bcb77;
+            color: #6bcb77;
+        }
+
+        .feedback-card {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 15px;
+            display: none;
+            animation: slideIn 0.4s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .feedback-card.correct-feedback {
+            background: rgba(107, 203, 119, 0.15);
+            border: 1px solid rgba(107, 203, 119, 0.4);
+        }
+
+        .feedback-card.incorrect-feedback {
+            background: rgba(255, 107, 107, 0.15);
+            border: 1px solid rgba(255, 107, 107, 0.4);
+        }
+
+        .feedback-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .feedback-text {
+            font-size: 0.95rem;
+            color: #ddd;
+            line-height: 1.6;
+        }
+
+        .next-btn {
+            display: none;
+            width: 100%;
+            margin-top: 20px;
+            padding: 15px;
+            background: linear-gradient(90deg, #4d96ff, #6bcb77);
+            border: none;
+            border-radius: 15px;
+            color: #fff;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .next-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(77, 150, 255, 0.4);
+        }
+
+        .results-card {
+            text-align: center;
+            padding: 40px 30px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            display: none;
+        }
+
+        .results-emoji {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .results-title {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .results-score {
+            font-size: 3.5rem;
+            font-weight: 900;
+            background: linear-gradient(90deg, #4d96ff, #6bcb77);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 15px 0;
+        }
+
+        .results-message {
+            font-size: 1.1rem;
+            color: #ccc;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .results-breakdown {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .breakdown-item {
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            padding: 15px;
+        }
+
+        .breakdown-number {
+            font-size: 2rem;
+            font-weight: 800;
+        }
+
+        .breakdown-label {
+            font-size: 0.85rem;
+            color: #aaa;
+        }
+
+        .restart-btn {
+            padding: 15px 40px;
+            background: linear-gradient(90deg, #ff6b6b, #ffd93d);
+            border: none;
+            border-radius: 15px;
+            color: #fff;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4);
+        }
+
+        .start-screen {
+            text-align: center;
+            padding: 40px 30px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+        }
+
+        .start-emoji {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .start-title {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 15px;
+        }
+
+        .start-description {
+            font-size: 1rem;
+            color: #ccc;
+            line-height: 1.7;
+            margin-bottom: 30px;
+        }
+
+        .start-btn {
+            padding: 18px 50px;
+            background: linear-gradient(90deg, #4d96ff, #6bcb77);
+            border: none;
+            border-radius: 15px;
+            color: #fff;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(77, 150, 255, 0.5);
+        }
+
+        .tricky-badge {
+            display: inline-block;
+            background: rgba(255, 211, 61, 0.2);
+            border: 1px solid #ffd93d;
+            color: #ffd93d;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 20px;
+            margin-bottom: 10px;
+        }
+
+        .source-link {
+            color: #4d96ff;
+            font-size: 0.8rem;
+            opacity: 0.7;
+        }
+
+        @media (max-width: 500px) {
+            .header h1 { font-size: 1.8rem; }
+            .answer-buttons { grid-template-columns: 1fr; }
+            .results-breakdown { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤔 Real or Ridiculous?</h1>
+            <p class="subtitle">Tech Edition — April All-Team Meeting</p>
+            <p class="tagline">Can you tell the genuine gadgets from the April Fools' pranks?</p>
+        </div>
+
+        <!-- Start Screen -->
+        <div class="start-screen" id="startScreen">
+            <div class="start-emoji">🎭</div>
+            <div class="start-title">Welcome to Real or Ridiculous!</div>
+            <div class="start-description">
+                10 rounds. Some of these tech products are <strong style="color:#6bcb77">100% real</strong> — they actually exist.<br><br>
+                Others are <strong style="color:#ff6b6b">April Fools' pranks</strong> from companies trying to fool the world.<br><br>
+                Watch out — some are <strong style="color:#ffd93d">⚠️ TRICKY</strong>. The line between real and ridiculous is blurrier than you think! 🕵️
+            </div>
+            <button class="start-btn" onclick="startQuiz()">Let's Go! 🚀</button>
+        </div>
+
+        <!-- Quiz Area -->
+        <div id="quizArea" style="display:none;">
+            <div class="score-display">
+                <span id="questionCounter">Question 1 of 10</span>
+                <span class="score-badge">Score: <span id="scoreDisplay">0</span></span>
+            </div>
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+            </div>
+
+            <div class="question-card" id="questionCard">
+                <div id="trickyBadge" class="tricky-badge" style="display:none;">⚠️ TRICKY ONE</div>
+                <div class="question-number" id="questionNumber">Question 1</div>
+                <span class="emoji-icon" id="questionEmoji"></span>
+                <div class="question-text" id="questionText"></div>
+                <div class="question-description" id="questionDescription"></div>
+                <div class="answer-buttons">
+                    <button class="answer-btn real-btn" id="realBtn" onclick="submitAnswer('real')">
+                        ✅ It's REAL!
+                    </button>
+                    <button class="answer-btn prank-btn" id="prankBtn" onclick="submitAnswer('prank')">
+                        🃏 April Fools!
+                    </button>
+                </div>
+                <div class="feedback-card" id="feedbackCard">
+                    <div class="feedback-title" id="feedbackTitle"></div>
+                    <div class="feedback-text" id="feedbackText"></div>
+                </div>
+                <button class="next-btn" id="nextBtn" onclick="nextQuestion()">
+                    Next Question →
+                </button>
+            </div>
+        </div>
+
+        <!-- Results Screen -->
+        <div class="results-card" id="resultsCard">
+            <div class="results-emoji" id="resultsEmoji"></div>
+            <div class="results-title" id="resultsTitle"></div>
+            <div class="results-score" id="resultsScore"></div>
+            <div class="results-message" id="resultsMessage"></div>
+            <div class="results-breakdown">
+                <div class="breakdown-item">
+                    <div class="breakdown-number" style="color:#6bcb77" id="correctCount">0</div>
+                    <div class="breakdown-label">Correct Answers</div>
+                </div>
+                <div class="breakdown-item">
+                    <div class="breakdown-number" style="color:#ff6b6b" id="incorrectCount">0</div>
+                    <div class="breakdown-label">Fooled You!</div>
+                </div>
+            </div>
+            <button class="restart-btn" onclick="restartQuiz()">🔄 Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                emoji: "👍",
+                text: "Yahoo's 'Scrōll Stoppr'",
+                description: "Yahoo released a weighted thumb ring called the 'Scrōll Stoppr' — designed to make doomscrolling physically uncomfortable by adding resistance to your thumb. It was sold on Yahoo's TikTok Shop for $4.99 while supplies lasted, delivered in a nostalgic Yahoo-branded box.",
+                answer: "real",
+                tricky: true,
+                feedback: "✅ It's REAL — and that's what makes it brilliant! Yahoo announced it as an April Fools' joke... but then actually made and sold it for $4.99 on their TikTok Shop. It's a real weighted thumb ring. The prank was that it was also a real product. Creative Bloq called it 'the most honest product launch of the year.' 🤯",
+                source: "Yahoo TikTok Shop, April 1, 2026 — via Parade, The Verge, Creative Bloq"
+            },
+            {
+                emoji: "👃",
+                text: "T-Mobile's 'CALLoGNE'",
+                description: "T-Mobile announced 'CALLoGNE' — a Bluetooth-enabled cologne/perfume that syncs with your phone and releases a custom scent notification every time you get a call, text, or app alert. Different contacts could be assigned different scents.",
+                answer: "prank",
+                tricky: false,
+                feedback: "🃏 April Fools! T-Mobile's 'CALLoGNE' was one of 2026's most absurd April Fools' pranks. Imagine smelling your notifications... actually, don't. Unlike Yahoo's Scroll Stoppr, this one stayed firmly in prank territory.",
+                source: "T-Mobile, April 1, 2026 — via Creative Bloq"
+            },
+            {
+                emoji: "🍜",
+                text: "Ramen Hair Curlers",
+                description: "A beauty brand announced a limited-edition hair curler set shaped exactly like instant ramen noodles. The curlers are designed to give your hair a 'wavy noodle texture' and come packaged in a takeout box complete with chopsticks.",
+                answer: "prank",
+                tricky: false,
+                feedback: "🃏 April Fools! The ramen hair curlers were a 2026 April Fools' prank — one of the more creative and delicious-looking ones of the year. Your hair will have to stay noodle-free. 🍜",
+                source: "Creative Bloq, April Fools 2026 roundup"
+            },
+            {
+                emoji: "💻",
+                text: "iFixit's 'MacBook Neo' Recall",
+                description: "Repair company iFixit issued a mock 'safety recall' on Apple's MacBook Neo — claiming the laptop had become so aerodynamically thin that it posed a danger as a potential throwing weapon. They offered to install a free 'safety grip' to prevent injuries.",
+                answer: "prank",
+                tricky: false,
+                feedback: "🃏 April Fools! iFixit's MacBook Neo recall was sharp satire poking fun at Apple's obsession with making laptops impossibly thin. Creative Bloq called it 'satire with a point.' No MacBooks were recalled. 💻",
+                source: "iFixit, April 1, 2026 — via Creative Bloq"
+            },
+            {
+                emoji: "📸",
+                text: "Snapchat 'Reals'",
+                description: "Snapchat announced 'Reals' — a new feature that uses AI to automatically make every photo look like it was shot on a disposable film camera from 1998, complete with fake light leaks, grain, and a red timestamp in the corner.",
+                answer: "prank",
+                tricky: false,
+                feedback: "🃏 April Fools! Snapchat's 'Reals' was a cheeky dig at competitors (ahem, Instagram Reels) while also mocking the retro photo trend. Creative Bloq called it 'the sharpest dig in the room.' 📸",
+                source: "Snapchat, April 1, 2026 — via Creative Bloq"
+            },
+            {
+                emoji: "🚗",
+                text: "Ford's In-Car AI Assistant",
+                description: "Ford announced an AI assistant built directly into their vehicles — it answers questions, helps with navigation, reads messages aloud, adjusts climate settings, and learns your driving preferences over time. It's rolling out across new Ford models in 2026.",
+                answer: "real",
+                tricky: false,
+                feedback: "✅ It's REAL! Ford's AI assistant was announced at CES 2026 and is genuinely launching in new vehicles. Your car is now smarter than some of us. Buckle up. 🚗🤖",
+                source: "CES 2026 — via Lifehacker"
+            },
+            {
+                emoji: "🧊",
+                text: "The USB Pet Rock",
+                description: "A company sells a USB-powered 'pet rock' — it's literally just a smooth rock in a box with a USB cable attached to it. The USB cable does nothing. The product description says it 'requires no feeding, walking, or emotional support.' It has hundreds of glowing reviews.",
+                answer: "real",
+                tricky: false,
+                feedback: "✅ It's REAL! The USB Pet Rock is a genuine product sold online. It's a rock. With a USB cable. That does nothing. Hundreds of people bought it and left five-star reviews. The internet is a beautiful place. 🪨",
+                source: "Various online retailers"
+            },
+            {
+                emoji: "🍩",
+                text: "Dairy Queen's 'Glizzard'",
+                description: "Dairy Queen announced the 'Glizzard' — a hot dog dipped in soft-serve ice cream and rolled in Oreo crumbles, served on a stick. They called it the 'perfect fusion of sweet and savory summer eating' and said it would be available at all locations.",
+                answer: "prank",
+                tricky: false,
+                feedback: "🃏 April Fools! DQ's 'Glizzard' was their 2026 April Fools' joke. A hot dog. In ice cream. With Oreos. We're relieved this one wasn't real... mostly. 🌭🍦",
+                source: "Dairy Queen, April 1, 2026 — via USA Today"
+            },
+            {
+                emoji: "🌡️",
+                text: "The HAPIfork Smart Fork",
+                description: "A Bluetooth-connected fork that tracks how fast you eat, counts how many fork servings you take per minute, and vibrates to slow you down if you're eating too quickly. It syncs to an app to track your eating habits over time. It raised over $1M on Kickstarter.",
+                answer: "real",
+                tricky: false,
+                feedback: "✅ It's REAL! The HAPIfork was a genuine product that launched at CES and raised over $1M on Kickstarter. It vibrated when you ate too fast. Your fork was literally judging you at the dinner table. 🍴",
+                source: "HAPILABS, CES / Kickstarter"
+            },
+            {
+                emoji: "🐦",
+                text: "Dyson's 'AirWrap for Birds'",
+                description: "Dyson announced a miniature version of their famous AirWrap hair styler — designed specifically for pet birds. It uses low-heat airflow to gently style feathers and comes with attachments sized for parakeets, cockatiels, and parrots.",
+                answer: "prank",
+                tricky: false,
+                feedback: "🃏 April Fools! Dyson's 'AirWrap for Birds' was one of 2026's most creative April Fools' pranks. Perfectly on-brand, beautifully produced, and completely fake. Your parakeet will have to stay unstyled. 🦜",
+                source: "Dyson, April 1, 2026 — via Miami Herald"
+            }
+        ];
+
+        function shuffle(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        let shuffledQuestions = [];
+        let currentQuestion = 0;
+        let score = 0;
+        let answered = false;
+
+        function startQuiz() {
+            shuffledQuestions = shuffle(questions);
+            currentQuestion = 0;
+            score = 0;
+            document.getElementById('scoreDisplay').textContent = '0';
+            document.getElementById('startScreen').style.display = 'none';
+            document.getElementById('quizArea').style.display = 'block';
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const q = shuffledQuestions[currentQuestion];
+            answered = false;
+
+            document.getElementById('questionNumber').textContent = `Question ${currentQuestion + 1} of ${shuffledQuestions.length}`;
+            document.getElementById('questionCounter').textContent = `Question ${currentQuestion + 1} of ${shuffledQuestions.length}`;
+            document.getElementById('questionEmoji').textContent = q.emoji;
+            document.getElementById('questionText').textContent = q.text;
+            document.getElementById('questionDescription').textContent = q.description;
+
+            const trickyBadge = document.getElementById('trickyBadge');
+            trickyBadge.style.display = q.tricky ? 'inline-block' : 'none';
+
+            const progressPercent = (currentQuestion / shuffledQuestions.length) * 100;
+            document.getElementById('progressBar').style.width = progressPercent + '%';
+
+            const realBtn = document.getElementById('realBtn');
+            const prankBtn = document.getElementById('prankBtn');
+            realBtn.disabled = false;
+            prankBtn.disabled = false;
+            realBtn.className = 'answer-btn real-btn';
+            prankBtn.className = 'answer-btn prank-btn';
+
+            document.getElementById('feedbackCard').style.display = 'none';
+            document.getElementById('nextBtn').style.display = 'none';
+        }
+
+        function submitAnswer(userAnswer) {
+            if (answered) return;
+            answered = true;
+
+            const q = shuffledQuestions[currentQuestion];
+            const isCorrect = userAnswer === q.answer;
+
+            if (isCorrect) score++;
+            document.getElementById('scoreDisplay').textContent = score;
+
+            const realBtn = document.getElementById('realBtn');
+            const prankBtn = document.getElementById('prankBtn');
+            realBtn.disabled = true;
+            prankBtn.disabled = true;
+
+            if (userAnswer === 'real') {
+                realBtn.className = isCorrect ? 'answer-btn correct' : 'answer-btn incorrect';
+            } else {
+                prankBtn.className = isCorrect ? 'answer-btn correct' : 'answer-btn incorrect';
+            }
+
+            if (!isCorrect) {
+                if (q.answer === 'real') {
+                    realBtn.className = 'answer-btn reveal-correct';
+                } else {
+                    prankBtn.className = 'answer-btn reveal-correct';
+                }
+            }
+
+            const feedbackCard = document.getElementById('feedbackCard');
+            feedbackCard.style.display = 'block';
+            feedbackCard.className = isCorrect ? 'feedback-card correct-feedback' : 'feedback-card incorrect-feedback';
+
+            document.getElementById('feedbackTitle').textContent = isCorrect ? '🎉 Correct!' : '😅 Fooled!';
+            document.getElementById('feedbackText').innerHTML = `${q.feedback}<br><br><small class="source-link">Source: ${q.source}</small>`;
+
+            const nextBtn = document.getElementById('nextBtn');
+            nextBtn.style.display = 'block';
+            if (currentQuestion === shuffledQuestions.length - 1) {
+                nextBtn.textContent = 'See Results 🏆';
+            } else {
+                nextBtn.textContent = 'Next Question →';
+            }
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion >= shuffledQuestions.length) {
+                showResults();
+            } else {
+                loadQuestion();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('quizArea').style.display = 'none';
+            const resultsCard = document.getElementById('resultsCard');
+            resultsCard.style.display = 'block';
+
+            document.getElementById('resultsScore').textContent = `${score} / ${shuffledQuestions.length}`;
+            document.getElementById('correctCount').textContent = score;
+            document.getElementById('incorrectCount').textContent = shuffledQuestions.length - score;
+
+            let emoji, title, message;
+            if (score === 10) {
+                emoji = '🏆';
+                title = 'Tech Genius!';
+                message = 'Perfect score! You can spot a prank from a mile away — even the tricky ones. Either you\'re incredibly tech-savvy, or you\'ve been burned by April Fools\' one too many times. 😄';
+            } else if (score >= 8) {
+                emoji = '🥇';
+                title = 'Sharp Eye!';
+                message = 'Almost perfect! You\'ve got a great nose for tech nonsense. Just a couple of pranks (or real ones!) slipped past you.';
+            } else if (score >= 6) {
+                emoji = '🥈';
+                title = 'Not Bad!';
+                message = 'Solid effort! The line between real tech and April Fools\' pranks is blurrier than you\'d think — especially when companies actually sell their joke products for $4.99. 😅';
+            } else if (score >= 4) {
+                emoji = '🤔';
+                title = 'Getting Fooled!';
+                message = 'The pranksters got you more than once! In fairness, some of this real tech is genuinely unbelievable. The USB rock though... that one\'s on you. 🪨';
+            } else {
+                emoji = '🃏';
+                title = 'Completely Fooled!';
+                message = 'The April Fools\' spirits are strong with you! Don\'t worry — the real tech out there is so bizarre, nobody can blame you for being confused.';
+            }
+
+            document.getElementById('resultsEmoji').textContent = emoji;
+            document.getElementById('resultsTitle').textContent = title;
+            document.getElementById('resultsMessage').textContent = message;
+        }
+
+        function restartQuiz() {
+            shuffledQuestions = shuffle(questions);
+            currentQuestion = 0;
+            score = 0;
+            document.getElementById('scoreDisplay').textContent = '0';
+            document.getElementById('progressBar').style.width = '0%';
+            document.getElementById('resultsCard').style.display = 'none';
+            document.getElementById('quizArea').style.display = 'block';
+            loadQuestion();
+        }
+    </script>
+</body>
+</html>
